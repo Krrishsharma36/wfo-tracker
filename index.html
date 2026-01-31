@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="description" content="Hybrid Work Planner & Office Tracker - Plan and track your WFO days">
+    <meta name="theme-color" content="#6366F1">
+    <title>WFO Tracker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <!-- Year Overview Screen -->
+    <div id="yearOverview" class="year-overview">
+        <div class="overview-header">
+            <div class="header-content">
+                <h1 class="app-title">WFO Tracker</h1>
+                <p class="app-subtitle">2026 Overview</p>
+            </div>
+            <div class="year-stats" id="yearStats">
+                <div class="stat-card">
+                    <span class="stat-label">Total WFO Remaining</span>
+                    <span class="stat-value" id="totalWFORemaining">-</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Months Configured</span>
+                    <span class="stat-value" id="monthsConfigured">0/12</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="months-grid" id="monthsGrid">
+            <!-- Month cards will be generated here -->
+        </div>
+    </div>
+
+    <!-- Monthly Setup Screen -->
+    <div id="setupScreen" class="setup-screen hidden">
+        <div class="setup-container">
+            <button id="backToOverviewFromSetup" class="back-btn">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                    <path d="M12.5 15L7.5 10L12.5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round" />
+                </svg>
+                Back
+            </button>
+
+            <div class="setup-header">
+                <h1>Setup Month</h1>
+                <p class="setup-subtitle" id="setupMonth"></p>
+            </div>
+
+            <form id="setupForm" class="setup-form">
+                <div class="form-group">
+                    <label for="wfhQuota">WFH Quota</label>
+                    <input type="number" id="wfhQuota" min="0" max="31" required placeholder="e.g., 12"
+                        autocomplete="off">
+                    <span class="helper-text">Number of Work From Home days allowed</span>
+                </div>
+
+                <div class="calculation-preview" id="setupPreview">
+                    <div class="preview-row">
+                        <span>Total Days</span>
+                        <strong id="previewTotal">-</strong>
+                    </div>
+                    <div class="preview-row">
+                        <span>Weekends</span>
+                        <strong id="previewWeekends">-</strong>
+                    </div>
+                    <div class="preview-row">
+                        <span>Working Days</span>
+                        <strong id="previewWorking">-</strong>
+                    </div>
+                    <div class="preview-row highlight">
+                        <span>WFO Required</span>
+                        <strong id="previewWFO">-</strong>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-primary">Save & Continue</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main Calendar View -->
+    <div id="appContainer" class="app-container hidden">
+        <header class="app-header">
+            <button id="backToOverview" class="back-btn">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                    <path d="M12.5 15L7.5 10L12.5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round" />
+                </svg>
+                Back
+            </button>
+
+            <h1 id="currentMonth" class="month-title"></h1>
+
+            <button id="editMonth" class="edit-btn" title="Edit WFH Quota">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                    <path
+                        d="M14.166 2.5a2.357 2.357 0 0 1 3.334 3.334l-.834.833-3.333-3.333.833-.834ZM2.5 14.167V17.5h3.333l9.834-9.834-3.334-3.333L2.5 14.167Z"
+                        stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+            </button>
+        </header>
+
+        <main class="calendar-container">
+            <div class="weekday-labels">
+                <div class="weekday-label">S</div>
+                <div class="weekday-label">M</div>
+                <div class="weekday-label">T</div>
+                <div class="weekday-label">W</div>
+                <div class="weekday-label">T</div>
+                <div class="weekday-label">F</div>
+                <div class="weekday-label">S</div>
+            </div>
+            <div id="calendarGrid" class="calendar-grid"></div>
+        </main>
+
+        <div class="legend">
+            <div class="legend-item">
+                <span class="legend-dot wfo"></span>
+                <span>Office</span>
+            </div>
+            <div class="legend-item">
+                <span class="legend-dot wfh"></span>
+                <span>Home</span>
+            </div>
+            <div class="legend-item">
+                <span class="legend-dot leave"></span>
+                <span>Leave</span>
+            </div>
+            <div class="legend-item">
+                <span class="legend-dot weekend"></span>
+                <span>Weekend</span>
+            </div>
+        </div>
+
+        <div class="summary-bar">
+            <div class="summary-grid">
+                <div class="summary-item">
+                    <span class="summary-label">Initial</span>
+                    <span class="summary-value" id="summaryInitialWFO">0</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Leaves</span>
+                    <span class="summary-value" id="summaryLeaves">0</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Target</span>
+                    <span class="summary-value" id="summaryAdjustedWFO">0</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Done</span>
+                    <span class="summary-value" id="summaryWFODone">0</span>
+                </div>
+                <div class="summary-item primary">
+                    <span class="summary-label">Remaining</span>
+                    <span class="summary-value large" id="summaryRemaining">0</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Day Selection Modal -->
+    <div id="dayModal" class="modal-backdrop hidden">
+        <div class="bottom-sheet">
+            <div class="sheet-handle"></div>
+            <div class="sheet-header">
+                <h2 id="modalDate" class="modal-date"></h2>
+                <button id="closeModal" class="close-btn" aria-label="Close">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                        <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                    </svg>
+                </button>
+            </div>
+            <div class="sheet-content">
+                <div class="status-options">
+                    <button class="status-option wfo" data-status="wfo">
+                        <div class="status-icon-wrapper">
+                            <span class="status-icon">🏢</span>
+                        </div>
+                        <span class="status-text">Office</span>
+                    </button>
+                    <button class="status-option wfh" data-status="wfh">
+                        <div class="status-icon-wrapper">
+                            <span class="status-icon">🏠</span>
+                        </div>
+                        <span class="status-text">Home</span>
+                    </button>
+                    <button class="status-option leave" data-status="half-leave">
+                        <div class="status-icon-wrapper">
+                            <span class="status-icon">🌤️</span>
+                        </div>
+                        <span class="status-text">Half-Day Leave</span>
+                    </button>
+                    <button class="status-option leave" data-status="full-leave">
+                        <div class="status-icon-wrapper">
+                            <span class="status-icon">🌴</span>
+                        </div>
+                        <span class="status-text">Full-Day Leave</span>
+                    </button>
+                    <button class="status-option clear" data-status="clear">
+                        <div class="status-icon-wrapper">
+                            <span class="status-icon">↩️</span>
+                        </div>
+                        <span class="status-text">Clear</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
